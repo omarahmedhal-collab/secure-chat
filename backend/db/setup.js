@@ -41,16 +41,12 @@ async function connectDatabase() {
 
 async function setup() {
   const schema = await readFile(path.join(__dirname, "schema.sql"), "utf8");
-  const seed = process.argv.includes("--seed")
-    ? await readFile(path.join(__dirname, "seed.test.sql"), "utf8")
-    : "";
   const client = await connectDatabase();
   try {
     await client.query("BEGIN");
     // Serialize setup runs against the same database.
     await client.query("SELECT pg_advisory_xact_lock($1, $2)", [735481, 1]);
     await client.query(schema);
-    if (seed) await client.query(seed);
     await client.query("COMMIT");
     console.log("PostgreSQL schema is ready.");
   } finally {
@@ -59,8 +55,7 @@ async function setup() {
   }
 }
 
-// A test runner may discover this file by name. Only the setup command applies the schema.
-if (process.argv.includes("--apply")) {
+if (require.main === module) {
   setup().catch((error) => {
     console.error("Database setup failed:", error.code || error.name, error.message);
     process.exitCode = 1;
