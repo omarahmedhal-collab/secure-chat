@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Chat | Sign up</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+  <main>
+    <h1>Create an account</h1>
+    <p>Choose a strong password</p>
+
+    <form id="signup-form">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" autocomplete="username" aria-describedby="username-hint" required>
+      <small id="username-hint">Use 3-20 letters (A-Z), numbers, or underscores.</small>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="new-password" aria-describedby="strength-text strength-feedback" required>
+      <meter id="strength-meter" min="0" max="5" low="3" high="5" optimum="5" value="0" aria-label="Password strength"></meter>
+      <p id="strength-text" aria-live="polite">Strength: -</p>
+      <ul id="strength-feedback"></ul>
+
+      <label for="confirm-password">Confirm password</label>
+      <input type="password" id="confirm-password" name="confirm-password" autocomplete="new-password" required>
+
+      <p id="form-message" role="alert"></p>
+      <button type="submit">Sign up</button>
+    </form>
+
+    <p>Already have an account? <a href="index.html">Log in</a></p>
+  </main>
+  <script src="js/passwordStrength.js"></script>
+  <script src="js/signup.js"></script>
+</body>
+</html>

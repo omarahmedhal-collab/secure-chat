@@ -1,0 +1,20 @@
+{
+  "name": "secure-chat-starter",
+  "version": "1.0.0",
+  "description": "KH4021SCN Milestone 2 Stage 2 starter code: web frontend and JavaScript backend for the secure chat app",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "test": "node --test test/api.test.js test/passwordStrength.test.js",
+    "db:setup": "node backend/db/setup.test.js --apply"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.19.2",
+    "pg": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
