@@ -7,23 +7,38 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="auth-page">
-  <main>
-    <h1>Secure Chat</h1>
-    <p>Log in to continue</p>
 
-    <form id="login-form">
-      <label for="username">Username</label>
-      <input type="text" id="username" name="username" autocomplete="username" required>
+  <main class="card">
+    <header class="card-header">
+      <h1>Secure Chat</h1>
+      <p class="subtitle">Log in to continue</p>
+    </header>
 
-      <label for="password">Password</label>
-      <input type="password" id="password" name="password" autocomplete="current-password" required>
+    <!-- LOGIN FORM
+         The ids (login-form, username, password, form-message) are used by js/login.js.
+         If you rename them, rename them in the JS file too. -->
+    <form id="login-form" novalidate>
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" autocomplete="username" required>
+      </div>
 
-      <p id="form-message" role="alert"></p>
-      <button type="submit">Log in</button>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+      </div>
+
+      <!-- Error / success messages are written here by JavaScript -->
+      <p id="form-message" class="form-message" role="alert"></p>
+
+      <button type="submit" class="btn btn-primary">Log in</button>
     </form>
 
-    <p>Don't have an account? <a href="signup.html">Sign up</a></p>
+    <p class="switch-link">
+      Don't have an account? <a href="signup.html">Sign up</a>
+    </p>
   </main>
+
   <script src="js/login.js"></script>
 </body>
 </html>

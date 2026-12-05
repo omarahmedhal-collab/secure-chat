@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Secure Chat: preview",
+      "type": "shell",
+      "command": "${workspaceFolder}\\scripts\\run.cmd",
+      "args": [
+        "preview"
+      ],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Secure Chat: start",
+      "type": "shell",
+      "command": "${workspaceFolder}\\scripts\\run.cmd",
+      "args": [
+        "start"
+      ],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Secure Chat: unit tests",
+      "type": "shell",
+      "command": "${workspaceFolder}\\scripts\\run.cmd",
+      "args": [
+        "test"
+      ],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Secure Chat: socket server",
+      "type": "shell",
+      "command": "${workspaceFolder}\\scripts\\run.cmd",
+      "args": [
+        "socket"
+      ],
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}

@@ -7,27 +7,49 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="chat-page">
-  <aside class="sidebar">
-    <h2>Secure Chat</h2>
-    <p>Logged in as <strong id="current-user"></strong></p>
-    <h3>Users</h3>
-    <ul id="user-list"></ul>
-    <button type="button" id="logout-btn">Log out</button>
-  </aside>
 
-  <main class="chat-main">
-    <header>
-      <h1>General</h1>
-      <span id="status" role="status">Loading...</span>
-    </header>
+  <div class="chat-layout">
 
-    <section id="messages" aria-label="Messages" aria-live="polite"></section>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <h2>Secure Chat</h2>
+      <p class="current-user">
+        Logged in as <strong id="current-user">...</strong>
+        <span id="role-badge" class="role-badge"></span>
+      </p>
 
-    <form id="message-form">
-      <input type="text" id="message-input" aria-label="Message" placeholder="Type a message..." maxlength="500" autocomplete="off" required>
-      <button type="submit">Send</button>
-    </form>
-  </main>
+      <!-- Shown by chat.js only if the user has the manage_users permission.
+           The SERVER still protects /api/admin: hiding a link is not security. -->
+      <a id="admin-link" class="admin-link" href="admin.html" hidden>Admin panel</a>
+
+      <h3>About this room</h3>
+      <ul id="user-list" class="user-list">
+        <li class="user-item">General is shared by web and socket clients.</li>
+        <li class="user-item">Your messages are encrypted before they are stored.</li>
+      </ul>
+
+      <button id="logout-btn" class="btn btn-secondary">Log out</button>
+    </aside>
+
+    <!-- MAIN CHAT AREA -->
+    <main class="chat-main">
+      <header class="chat-header">
+        <h1>General</h1>
+        <span id="status" class="status">Loading...</span>
+      </header>
+
+      <!-- Messages are added by js/chat.js. Moderators and admins also get a
+           delete button on every message. -->
+      <section id="messages" class="messages" aria-live="polite"></section>
+
+      <form id="message-form" class="message-form">
+        <input type="text" id="message-input" aria-label="Message to General" placeholder="Type a message..." maxlength="500" autocomplete="off" required>
+        <button type="submit" class="btn btn-primary">Send</button>
+      </form>
+    </main>
+
+  </div>
+
   <script src="js/chat.js"></script>
 </body>
 </html>

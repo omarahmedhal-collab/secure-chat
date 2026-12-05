@@ -1,196 +1,448 @@
-* {
+/*
+ * style.css
+ * ------------------------------------------------------------
+ * Shared responsive theme for the authentication, chat and admin pages.
+ */
+
+/* ---------- 1. Theme variables (change these to restyle the whole app) ---------- */
+:root {
+  --color-bg: #edf3f1;
+  --color-surface: #ffffff;
+  --color-primary: #126356;
+  --color-primary-dark: #0b4c42;
+  --color-text: #1f2937;
+  --color-muted: #6b7280;
+  --color-border: #d1d5db;
+  --color-error: #dc2626;
+  --color-success: #16a34a;
+
+  /* Password strength colours (used in section 4) */
+  --color-weak: #dc2626;
+  --color-medium: #f59e0b;
+  --color-strong: #16a34a;
+
+  --radius: 8px;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* ---------- 2. Reset and base ---------- */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  color: #222;
-  background: #f2f2f2;
+  font-family: var(--font);
+  color: var(--color-text);
+  background: var(--color-bg);
 }
 
 h1, h2, h3 {
-  margin: 0 0 12px;
+  margin: 0 0 0.5rem;
 }
 
 a {
-  color: #126356;
+  color: var(--color-primary);
 }
 
-input, button {
-  padding: 10px;
-  border: 1px solid #aaa;
-  border-radius: 4px;
-  font: inherit;
-}
-
-button {
-  color: white;
-  background: #126356;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #0b4c42;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-input:focus-visible, button:focus-visible, a:focus-visible {
-  outline: 2px solid #126356;
-  outline-offset: 2px;
-}
-
-input[aria-invalid="true"] {
-  border-color: #b00020;
-}
-
-/* Login and signup */
+/* ---------- 3. Login / signup pages ---------- */
 .auth-page {
-  padding: 30px 15px;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
 }
 
-.auth-page main {
+.card {
+  width: 100%;
   max-width: 400px;
-  margin: 30px auto;
-  padding: 24px;
-  border: 1px solid #ccc;
-  background: white;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 2rem;
+}
+
+.card-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.subtitle {
+  color: var(--color-muted);
+  margin: 0;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
 }
 
 label {
-  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
 }
 
-.auth-page input, .auth-page button, meter {
+input[type="text"],
+input[type="password"] {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: 1rem;
+}
+
+input:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+input[aria-invalid="true"] { border-color: var(--color-error); }
+button, select { font: inherit; }
+button:disabled, select:disabled { opacity: 0.6; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 2px solid var(--color-primary); outline-offset: 3px;
+}
+[hidden] { display: none !important; }
+small { color: var(--color-muted); line-height: 1.5; }
+
+.form-message {
+  min-height: 1.2rem;
+  font-size: 0.9rem;
+  margin: 0 0 0.75rem;
+}
+
+.form-message.error {
+  color: var(--color-error);
+}
+
+.form-message.success {
+  color: var(--color-success);
+}
+
+.switch-link {
+  text-align: center;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.65rem 1rem;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
   width: 100%;
 }
 
-.auth-page input {
-  margin: 5px 0 12px;
+.btn-primary:hover {
+  background: var(--color-primary-dark);
 }
 
-#username-hint, #strength-text, #strength-feedback, #status {
-  color: #555;
-  font-size: 14px;
+.btn-secondary {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
-#username-hint {
-  display: block;
-  margin-bottom: 16px;
-}
-
-#form-message {
-  min-height: 20px;
-}
-
-.error {
-  color: #b00020;
-}
-
-/* Chat */
-.chat-page {
+/* ---------- 4. Password strength meter ---------- */
+.strength-meter {
   display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+}
+
+.strength-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.strength-bar-fill {
+  height: 100%;
+  width: 0%;                   /* JavaScript changes this width */
+  background: var(--color-muted);
+  transition: width 0.25s ease;
+}
+
+.strength-text {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.strength-meter.medium .strength-bar-fill { background: var(--color-medium); }
+.strength-meter.strong .strength-bar-fill { background: var(--color-strong); }
+.strength-meter.weak .strength-bar-fill {
+  background: var(--color-weak);
+}
+
+.strength-feedback {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+/* ---------- 5. Chat page ---------- */
+.chat-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
   height: 100vh;
   height: 100dvh;
 }
 
 .sidebar {
+  background: #123d36;
+  color: #e5e7eb;
+  padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  flex-shrink: 0;
-  width: 220px;
-  padding: 20px;
-  border-right: 1px solid #ccc;
-  background: white;
-  overflow-y: auto;
+  gap: 0.75rem;
 }
 
-#user-list {
-  flex: 1;
-  min-height: 0;
-  padding: 0;
+.sidebar h3 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: #9ca3af;
+  margin-top: 1rem;
+}
+
+.current-user {
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.user-list {
   list-style: none;
+  padding: 0;
+  margin: 0;
+  flex: 1;
   overflow-y: auto;
 }
 
-#user-list li {
-  padding: 6px 0;
-  overflow-wrap: anywhere;
+.user-item {
+  padding: 0.4rem 0.5rem;
+  border-radius: 6px;
 }
 
-#user-list [aria-current="true"] {
-  font-weight: bold;
-}
+.user-item { color: #bed6cf; font-size: 0.85rem; line-height: 1.6; }
 
 .chat-main {
   display: flex;
   flex-direction: column;
-  flex: 1;
   min-width: 0;
   min-height: 0;
 }
 
-.chat-main header, #message-form {
-  padding: 15px;
-  background: white;
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
 }
 
-#messages {
+.status {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.messages {
   flex: 1;
-  padding: 15px;
   overflow-y: auto;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
+/* One message bubble (created by js/chat.js) */
 .message {
-  width: fit-content;
-  max-width: 85%;
-  margin-bottom: 12px;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  background: white;
-  overflow-wrap: anywhere;
+  max-width: 70%;
+  background: var(--color-surface);
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  align-self: flex-start;
 }
 
-.mine {
-  margin-left: auto;
+/* Messages sent by the logged in user go on the right */
+.message.mine {
+  align-self: flex-end;
   background: #d7eee6;
 }
 
-.message time {
-  margin-left: 10px;
-  color: #555;
-  font-size: 12px;
-}
-
-.message p {
-  margin: 6px 0 0;
-}
-
-#message-form {
+.message-meta {
   display: flex;
-  gap: 8px;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  margin-bottom: 0.2rem;
 }
 
-#message-input {
+.message-sender {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.message-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.message-form {
+  display: flex;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+.message-form input {
   flex: 1;
   min-width: 0;
 }
 
-@media (max-width: 600px) {
-  .chat-page {
-    flex-direction: column;
+.message-form .btn-primary {
+  width: auto;
+}
+
+/* ---------- 6. Small screens ---------- */
+@media (max-width: 700px) {
+  .chat-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
   }
 
   .sidebar {
-    width: 100%;
-    max-height: 40%;
-    padding: 12px;
-    border-right: 0;
-    border-bottom: 1px solid #ccc;
+    padding: 0.75rem 1rem;
+    gap: 0.35rem;
   }
+  .sidebar h3, .sidebar .user-list { display: none; }
+  .sidebar h2 { font-size: 1.1rem; }
+  #logout-btn { align-self: flex-start; padding: 0.3rem 0.6rem; }
+  .message { max-width: 90%; }
+  .admin-card { padding: 1rem; }
 }
+
+/* ======================================================================
+ * MILESTONE 3 additions
+ * ====================================================================== */
+
+/* ---------- 7. Role badge ---------- */
+.role-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: #4b5563;
+  color: #fff;
+}
+
+.role-badge.role-admin {
+  background: #b91c1c;
+}
+
+.role-badge.role-moderator { background: #854d0e; }
+.role-badge.role-user { background: #126356; }
+
+.admin-link {
+  color: #93c5fd;
+  font-size: 0.9rem;
+}
+
+/* ---------- 8. Delete button and tampered messages ---------- */
+.btn-delete {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: var(--color-error);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.btn-delete:hover {
+  text-decoration: underline;
+}
+
+.message.tampered .message-text {
+  color: var(--color-error);
+  font-style: italic;
+}
+
+/* ---------- 9. Admin page ---------- */
+.admin-page {
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+.admin-card {
+  max-width: 900px;
+  margin: 0 auto;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 2rem;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.back-link {
+  font-size: 0.9rem;
+}
+
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.users-table th,
+.users-table td {
+  text-align: left;
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.users-table th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.btn-small {
+  width: auto;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.users-table select {
+  padding: 0.4rem; margin-right: 0.5rem; border: 1px solid var(--color-border);
+  border-radius: 6px; color: var(--color-text); background: var(--color-surface);
+}
+.users-table tr.saving { background: #e5f2ed; }
+.table-scroll { overflow-x: auto; }

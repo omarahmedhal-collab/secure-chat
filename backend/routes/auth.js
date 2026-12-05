@@ -1,118 +1,80 @@
-const { randomBytes, scrypt, timingSafeEqual } = require("node:crypto");
-const { promisify } = require("node:util");
 const express = require("express");
-const db = require("../db/db");
-const { checkPasswordStrength, maxPasswordLength } = require("../../frontend/js/passwordStrength.js");
+const bcrypt = require("bcrypt");
+const { randomBytes } = require("node:crypto");
+const userModel = require("../models/userModel");
+const chatSessionModel = require("../models/chatSessionModel");
+const { requireLogin } = require("../middleware/auth");
+const { checkPasswordStrength, maxPasswordBytes } = require("../utils/passwordStrength");
 
 const router = express.Router();
-const hashPassword = promisify(scrypt);
-const usernamePattern = /^[A-Za-z0-9_]{3,20}$/;
-const hashLength = 64;
-const dummyCredentials = { salt: randomBytes(16), hash: Buffer.alloc(hashLength) };
+const BCRYPT_COST = 12;
+const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next);
+// Unknown usernames still do a bcrypt comparison instead of returning immediately.
+const dummyHash = bcrypt.hash(randomBytes(32).toString("hex"), BCRYPT_COST);
 
-function normalizeUsername(username) {
-  if (typeof username !== "string") {
-    return "";
-  }
-
-  username = username.trim();
-  if (!usernamePattern.test(username)) {
-    return "";
-  }
-
-  return username.toLowerCase();
+function normalizeUsername(value) {
+  return typeof value === "string" && /^[A-Za-z0-9_]{3,20}$/.test(value.trim())
+    ? value.trim().toLowerCase() : "";
 }
 
 router.post("/password-strength", (req, res) => {
   const { password } = req.body || {};
-  if (typeof password !== "string") {
-    return res.status(400).json({ error: "password must be a string" });
-  }
-
+  if (typeof password !== "string") return res.status(400).json({ error: "password must be a string" });
   res.json(checkPasswordStrength(password));
 });
 
-router.get("/users", async (req, res, next) => {
+router.post("/signup", wrap(async (req, res) => {
+  const { password } = req.body || {};
+  const username = normalizeUsername(req.body?.username);
+  if (!username) return res.status(400).json({ error: "Use 3-20 letters, numbers, or underscores for your username" });
+  if (typeof password !== "string") return res.status(400).json({ error: "password must be a string" });
+  const strength = checkPasswordStrength(password);
+  if (strength.strength === "weak") {
+    return res.status(400).json({ error: "Choose a stronger password", feedback: strength.feedback });
+  }
+  if (await userModel.findUserByUsername(username)) return res.status(409).json({ error: "Username is already taken" });
+  const hash = await bcrypt.hash(password, BCRYPT_COST);
   try {
-    const result = await db.query("SELECT username FROM users ORDER BY username");
-    res.json({ users: result.rows });
-  } catch (error) {
-    next(error);
-  }
-});
-
-router.post("/signup", async (req, res, next) => {
-  const body = req.body || {};
-  const username = normalizeUsername(body.username);
-  const password = body.password;
-  if (!username) {
-    return res.status(400).json({ error: "Use 3-20 letters, numbers, or underscores for your username" });
-  }
-  if (typeof password !== "string") {
-    return res.status(400).json({ error: "password must be a string" });
-  }
-
-  const result = checkPasswordStrength(password);
-  if (result.strength === "weak") {
-    return res.status(400).json({ error: "Choose a stronger password", feedback: result.feedback });
-  }
-
-  try {
-    const salt = randomBytes(16);
-    const hash = await hashPassword(password, salt, hashLength);
-
-    const saved = await db.query(
-      `INSERT INTO users (username, password_salt, password_hash)
-       VALUES ($1, $2, $3)
-       ON CONFLICT (username) DO NOTHING
-       RETURNING id, username`,
-      [username, salt, hash]
-    );
-    const user = saved.rows[0];
-    if (!user) {
-      return res.status(409).json({ error: "Username is already taken" });
-    }
+    const user = await userModel.createUser(username, hash);
     res.status(201).json(user);
-  } catch (error) {
-    next(error);
+  } catch (err) {
+    // The UNIQUE constraint also handles two simultaneous signups.
+    if (err.code === "23505") return res.status(409).json({ error: "Username is already taken" });
+    throw err;
   }
-});
+}));
 
-router.post("/login", async (req, res, next) => {
-  const body = req.body || {};
-  const username = normalizeUsername(body.username);
-  const password = body.password;
-  const invalidLogin = { error: "invalid username or password" };
-  if (!username || typeof password !== "string" || !password.trim()) {
-    return res.status(401).json(invalidLogin);
+router.post("/login", wrap(async (req, res, next) => {
+  const { password } = req.body || {};
+  const username = normalizeUsername(req.body?.username);
+  if (!username || typeof password !== "string" || !password.trim() || Buffer.byteLength(password, "utf8") > maxPasswordBytes) {
+    return res.status(400).json({ error: "Enter a valid username and password (at most 72 UTF-8 bytes)" });
   }
-  if (Array.from(password).length > maxPasswordLength) {
-    return res.status(401).json(invalidLogin);
-  }
+  const user = await userModel.findUserByUsername(username);
+  const matches = await bcrypt.compare(password, user ? user.passwordHash : await dummyHash);
+  if (!user || !matches) return res.status(401).json({ error: "invalid username or password" });
+  if (req.session.chatSessionId) await chatSessionModel.endChatSession(req.session.chatSessionId);
+  req.session.regenerate((err) => {
+    if (err) return next(err);
+    const { id, username, role } = user;
+    req.session.user = { id, username, role };
+    res.status(200).json({ id, username, role });
+  });
+}));
 
-  try {
-    const result = await db.query(
-      `SELECT username, password_salt AS salt, password_hash AS hash
-       FROM users WHERE username = $1`,
-      [username]
-    );
-    const user = result.rows[0];
+// Given logout and who-am-I flows.
+router.post("/logout", requireLogin, wrap(async (req, res) => {
+  if (req.session.chatSessionId) await chatSessionModel.endChatSession(req.session.chatSessionId);
+  req.session.destroy(() => {
+    res.clearCookie("sid");
+    res.status(200).json({ message: "logged out" });
+  });
+}));
 
-    // Hash unknown users too, so login timing does not reveal existing accounts.
-    let credentials = dummyCredentials;
-    if (user && user.hash) {
-      credentials = user;
-    }
-    const candidate = await hashPassword(password, credentials.salt, hashLength);
-    const matches = timingSafeEqual(candidate, credentials.hash);
-    if (!matches || !user || !user.hash) {
-      return res.status(401).json(invalidLogin);
-    }
-
-    res.json({ username: user.username });
-  } catch (error) {
-    next(error);
-  }
-});
+router.get("/me", requireLogin, wrap(async (req, res) => {
+  const user = req.session.user;
+  const permissions = await userModel.getUserPermissions(user.id);
+  res.status(200).json({ ...user, permissions });
+}));
 
 module.exports = router;

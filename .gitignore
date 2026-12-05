@@ -1,3 +1,13 @@
 node_modules/
 .env
+certs/*.pem
 *.log
+.venv/
+.venv*/
+.socket-test-deps/
+__pycache__/
+*.pyc
+.env.*
+!.env.example
+.runtime.json
+.runtime-node.txt
